@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pakar Semangka</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#10b981', // Emerald green
+                        'secondary': '#facc15', // Amber
+                        'background': '#f0fdf4', // Green-50
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-in': 'slideIn 0.3s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateX(20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: theme('colors.background');
+        }
+        .card {
+            box-shadow: 0 10px 25px -3px rgba(16, 185, 129, 0.1), 0 4px 6px -2px rgba(16, 185, 129, 0.05);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .option-button {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .option-button:active {
+            transform: scale(0.98);
+        }
+        .selected-option {
+            border-color: theme('colors.primary');
+            background-color: theme('colors.primary');
+            color: white;
+            font-weight: 600;
+        }
+        /* Progress bar styling */
+        .progress-bar {
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 font-sans">
+
+    <div class="w-full max-w-md bg-white rounded-2xl card p-6 relative overflow-hidden">
+        
+        <!-- Progress Bar (Only visible during steps) -->
+        <div id="progress-container" class="absolute top-0 left-0 w-full h-2 bg-gray-100 hidden">
+            <div id="progress-bar" class="h-full bg-primary progress-bar" style="width: 0%"></div>
+        </div>
+
+        <!-- Header (Dynamic Title) -->
+        <header class="text-center mb-6 mt-4">
+            <h1 id="page-title" class="text-2xl font-bold text-gray-800">Detektor Semangka 🍉</h1>
+            <p id="page-subtitle" class="text-sm text-gray-500 mt-1">Sistem Pakar Mobile</p>
+        </header>
+
+        <!-- Main Content Area -->
+        <div id="app-content" class="flex-grow flex flex-col justify-center">
+            
+            <!-- Welcome Screen -->
+            <div id="screen-welcome" class="text-center animate-fade-in">
+                <div class="mb-6 flex justify-center">
+                    <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center text-5xl">
+                        🍉
+                    </div>
+                </div>
+                <h2 class="text-xl font-semibold text-gray-700 mb-2">Pilih Semangka Terbaik</h2>
+                <p class="text-gray-500 mb-8">Jawab 4 pertanyaan sederhana untuk mengetahui kualitas semangka pilihan Anda.</p>
+                <button onclick="startApp()" class="w-full bg-primary text-white font-bold py-4 rounded-xl hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-200">
+                    Mulai Deteksi
+                </button>
+            </div>
+
+            <!-- Question Steps Container -->
+            <div id="screen-steps" class="hidden">
+                <!-- Step 1 -->
+                <div id="step-1" class="step-content hidden animate-slide-in">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 text-center">Bagaimana warna kulitnya?</h2>
+                    <div class="space-y-4">
+                        <button onclick="selectOption('kematangan', 'hijau_tua', 'Matang', 1)" 
+                                class="option-button w-full p-4 border-2 border-gray-200 rounded-xl flex items-center space-x-4 hover:border-primary/50 hover:bg-green-50">
+                            <div class="w-12 h-12 rounded-full bg-green-800 flex-shrink-0"></div>
+                            <div class="text-left">
+                                <span class="block font-bold text-lg">Hijau Tua</span>
+                                <span class="text-xs text-gray-500">Gelap & pekat</span>
+                            </div>
+                        </button>
+                        <button onclick="selectOption('kematangan', 'hijau_muda', 'Kurang Matang', 1)" 
+                                class="option-button w-full p-4 border-2 border-gray-200 rounded-xl flex items-center space-x-4 hover:border-primary/50 hover:bg-green-50">
+                            <div class="w-12 h-12 rounded-full bg-green-300 flex-shrink-0"></div>
+                            <div class="text-left">
+                                <span class="block font-bold text-lg">Hijau Muda</span>
+                                <span class="text-xs text-gray-500">Pucat / Mengkilap</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div id="step-2" class="step-content hidden animate-slide-in">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 text-center">Bagaimana pola garisnya?</h2>
+                    <div class="space-y-4">
+                        <button onclick="selectOption('manis', 'lebar', 'Manis', 2)" 
+                                class="option-button w-full p-4 border-2 border-gray-200 rounded-xl flex items-center space-x-4 hover:border-primary/50 hover:bg-green-50">
+                            <div class="w-12 h-12 rounded-full bg-green-100 border-2 border-green-600 flex items-center justify-center text-xl font-bold text-green-700">||</div>
+                            <div class="text-left">
+                                <span class="block font-bold text-lg">Garis Lebar</span>
+                                <span class="text-xs text-gray-500">Pola teratur & lebar</span>
+                            </div>
+                        </button>
+                        <button onclick="selectOption('manis', 'rapat', 'Kurang Manis', 2)" 
+                                class="option-button w-full p-4 border-2 border-gray-200 rounded-xl flex items-center space-x-4 hover:border-primary/50 hover:bg-green-50">
+                            <div class="w-12 h-12 rounded-full bg-green-100 border border-green-400 flex items-center justify-center text-sm font-bold text-green-600">|||||</div>
+                            <div class="text-left">
+                                <span class="block font-bold text-lg">Garis Rapat</span>
+                                <span class="text-xs text-gray-500">Pola sempit & tidak jelas</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div id="step-3" class="step-content hidden animate-slide-in">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 text-center">Warna bercak di pangkal?</h2>
+                    <div class="space-y-4">
+                        <button onclick="selectOption('rasa', 'kekuningan', 'Penuh Rasa', 3)" 
+                                class="option-button w-full p-4 border-2 border-gray-200 rounded-xl flex items-center space-x-4 hover:border-primary/50 hover:bg-green-50">
+                            <div class="w-12 h-12 rounded-full bg-yellow-400 flex-shrink-0"></div>
+                            <div class="text-left">
+                                <span class="block font-bold text-lg">Kekuningan</span>
+                                <span class="text-xs text-gray-500">Creamy yellow / Oranye</span>
+                            </div>
+                        </button>
+                        <button onclick="selectOption('rasa', 'putih', 'Hambar', 3)" 
+                                class="option-button w-full p-4 border-2 border-gray-200 rounded-xl flex items-center space-x-4 hover:border-primary/50 hover:bg-green-50">
+                            <div class="w-12 h-12 rounded-full bg-gray-100 border border-gray-300 flex-shrink-0"></div>
+                            <div class="text-left">
+                                <span class="block font-bold text-lg">Putih</span>
+                                <span class="text-xs text-gray-500">Pucat / Tidak ada bercak</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div id="step-4" class="step-content hidden animate-slide-in">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 text-center">Bagaimana bentuknya?</h2>
+                    <div class="space-y-4">
+                        <button onclick="selectOption('air', 'lonjong', 'Berair', 4)" 
+                                class="option-button w-full p-4 border-2 border-gray-200 rounded-xl flex items-center space-x-4 hover:border-primary/50 hover:bg-green-50">
+                            <div class="w-12 h-8 rounded-full bg-green-500 border border-green-700 transform scale-x-125 mx-auto"></div>
+                            <div class="text-left flex-grow">
+                                <span class="block font-bold text-lg">Lonjong</span>
+                                <span class="text-xs text-gray-500">Memanjang</span>
+                            </div>
+                        </button>
+                        <button onclick="selectOption('air', 'bulat', 'Proporsional', 4)" 
+                                class="option-button w-full p-4 border-2 border-gray-200 rounded-xl flex items-center space-x-4 hover:border-primary/50 hover:bg-green-50">
+                            <div class="w-10 h-10 rounded-full bg-green-500 border border-green-700 mx-auto"></div>
+                            <div class="text-left flex-grow">
+                                <span class="block font-bold text-lg">Bulat</span>
+                                <span class="text-xs text-gray-500">Bola Sempurna</span>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <button id="btn-detect" onclick="runDetection()" class="mt-8 w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-emerald-600 transition-colors shadow-md hidden animate-fade-in">
+                        Deteksi Sekarang
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="screen-result" class="hidden animate-fade-in text-center">
+                <div class="mb-4">
+                    <span id="score-badge" class="inline-block px-4 py-1 rounded-full text-sm font-bold bg-gray-100 text-gray-600">Analisis Selesai</span>
+                </div>
+                
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Hasil Deteksi</h2>
+
+                <div class="grid grid-cols-2 gap-3 text-left mb-6">
+                    <div class="bg-green-50 p-3 rounded-lg border border-green-100">
+                        <p class="text-xs text-gray-500">Kematangan</p>
+                        <p id="res-kematangan" class="font-bold text-primary">?</p>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-lg border border-green-100">
+                        <p class="text-xs text-gray-500">Rasa Manis</p>
+                        <p id="res-manis" class="font-bold text-primary">?</p>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-lg border border-green-100">
+                        <p class="text-xs text-gray-500">Kekuatan Rasa</p>
+                        <p id="res-rasa" class="font-bold text-primary">?</p>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-lg border border-green-100">
+                        <p class="text-xs text-gray-500">Kadar Air</p>
+                        <p id="res-air" class="font-bold text-primary">?</p>
+                    </div>
+                </div>
+
+                <div id="summary-card" class="bg-white border-2 border-primary/20 rounded-xl p-4 mb-6 shadow-sm">
+                    <p id="summary-advice" class="text-gray-700 text-sm leading-relaxed"></p>
+                </div>
+
+                <button onclick="resetApp()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-xl hover:bg-gray-700 transition-colors">
+                    Periksa Semangka Lain
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Navigation Footer (Back Button) -->
+        <div id="nav-footer" class="mt-6 flex justify-between items-center hidden">
+            <button onclick="prevStep()" class="text-gray-400 hover:text-gray-600 text-sm font-medium flex items-center px-2 py-2">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                Kembali
+            </button>
+            <span id="step-indicator" class="text-xs text-gray-400 font-medium">Langkah 1 dari 4</span>
+        </div>
+
+    </div>
+
+    <script>
+        // State Aplikasi
+        let currentStep = 0; // 0 = Welcome, 1-4 = Steps, 5 = Result
+        const totalSteps = 4;
+        const userSelections = {
+            kematangan: null,
+            manis: null,
+            rasa: null,
+            air: null
+        };
+
+        // DOM Elements
+        const screens = {
+            welcome: document.getElementById('screen-welcome'),
+            steps: document.getElementById('screen-steps'),
+            result: document.getElementById('screen-result')
+        };
+        const stepElements = [
+            null, // Placeholder index 0
+            document.getElementById('step-1'),
+            document.getElementById('step-2'),
+            document.getElementById('step-3'),
+            document.getElementById('step-4')
+        ];
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+        const navFooter = document.getElementById('nav-footer');
+        const stepIndicator = document.getElementById('step-indicator');
+        const btnDetect = document.getElementById('btn-detect');
+        const pageTitle = document.getElementById('page-title');
+        const pageSubtitle = document.getElementById('page-subtitle');
+
+        // Fungsi Mulai Aplikasi
+        function startApp() {
+            currentStep = 1;
+            updateUI();
+        }
+
+        // Fungsi Reset Aplikasi
+        function resetApp() {
+            currentStep = 0;
+            // Reset Data
+            userSelections.kematangan = null;
+            userSelections.manis = null;
+            userSelections.rasa = null;
+            userSelections.air = null;
+            
+            // Reset styling tombol step 4 deteksi
+            btnDetect.classList.add('hidden');
+            
+            updateUI();
+        }
+
+        // Fungsi Navigasi (Mundur)
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateUI();
+            } else {
+                // Kembali ke welcome screen
+                currentStep = 0;
+                updateUI();
+            }
+        }
+
+        // Fungsi Update UI berdasarkan currentStep
+        function updateUI() {
+            // Sembunyikan semua layar utama dulu
+            screens.welcome.classList.add('hidden');
+            screens.steps.classList.add('hidden');
+            screens.result.classList.add('hidden');
+            navFooter.classList.add('hidden');
+            progressContainer.classList.add('hidden');
+            
+            // Sembunyikan semua konten step
+            stepElements.forEach(el => el && el.classList.add('hidden'));
+
+            if (currentStep === 0) {
+                // Layar Welcome
+                screens.welcome.classList.remove('hidden');
+                pageTitle.textContent = "Detektor Semangka 🍉";
+                pageSubtitle.textContent = "Sistem Pakar Mobile";
+            } 
+            else if (currentStep >= 1 && currentStep <= 4) {
+                // Layar Input Steps
+                screens.steps.classList.remove('hidden');
+                stepElements[currentStep].classList.remove('hidden');
+                navFooter.classList.remove('hidden');
+                progressContainer.classList.remove('hidden');
+                
+                // Update Progress Bar
+                const progress = ((currentStep - 1) / totalSteps) * 100;
+                progressBar.style.width = `${progress}%`;
+                
+                // Update Indikator Text
+                stepIndicator.textContent = `Langkah ${currentStep} dari ${totalSteps}`;
+
+                // Update Header
+                pageTitle.textContent = "Analisis Ciri Fisik";
+                pageSubtitle.textContent = getStepTitle(currentStep);
+
+                // Khusus Step 4: Cek jika sudah dipilih, tampilkan tombol deteksi
+                if (currentStep === 4 && userSelections.air !== null) {
+                    btnDetect.classList.remove('hidden');
+                }
+            } 
+            else if (currentStep === 5) {
+                // Layar Hasil
+                screens.result.classList.remove('hidden');
+                pageTitle.textContent = "Hasil Analisis";
+                pageSubtitle.textContent = "Kualitas Semangka Anda";
+            }
+        }
+
+        function getStepTitle(step) {
+            switch(step) {
+                case 1: return "Warna Kulit";
+                case 2: return "Pola Garis";
+                case 3: return "Bercak Pangkal";
+                case 4: return "Bentuk Buah";
+                default: return "";
+            }
+        }
+
+        // Fungsi Memilih Opsi (langsung lanjut ke step berikutnya)
+        function selectOption(category, value, humanReadableResult, stepIndex) {
+            // Simpan data
+            userSelections[category] = humanReadableResult;
+
+            // Highlight tombol (optional feedback visual sejenak jika diinginkan, tapi kita auto-advance)
+            // Disini kita langsung lanjut untuk UX yang cepat ala mobile app
+            
+            if (stepIndex < 4) {
+                // Delay sedikit untuk efek visual klik
+                setTimeout(() => {
+                    currentStep++;
+                    updateUI();
+                }, 200);
+            } else {
+                // Step terakhir (4)
+                // Tampilkan tombol deteksi
+                btnDetect.classList.remove('hidden');
+                // Scroll ke tombol deteksi agar user sadar
+                btnDetect.scrollIntoView({behavior: 'smooth'});
+            }
+        }
+
+        // Fungsi Kalkulasi Hasil
+        function runDetection() {
+            // Update UI Data
+            document.getElementById('res-kematangan').textContent = userSelections.kematangan;
+            document.getElementById('res-manis').textContent = userSelections.manis;
+            document.getElementById('res-rasa').textContent = userSelections.rasa;
+            document.getElementById('res-air').textContent = userSelections.air;
+
+            // Logika Expert System
+            const summary = generateSummary();
+            document.getElementById('summary-advice').innerHTML = summary;
+
+            // Pindah ke layar hasil
+            currentStep = 5;
+            updateUI();
+        }
+
+        function generateSummary() {
+            const results = userSelections;
+            let qualityScore = 0;
+            const positiveTraits = [];
+            
+            if (results.kematangan === "Matang") { qualityScore++; positiveTraits.push("Matang"); }
+            if (results.manis === "Manis") { qualityScore++; positiveTraits.push("Manis"); }
+            if (results.rasa === "Penuh Rasa") { qualityScore++; positiveTraits.push("Penuh Rasa"); }
+            if (results.air === "Proporsional") { qualityScore++; positiveTraits.push("Bentuk Bagus"); }
+            else if (results.air === "Berair") { positiveTraits.push("Banyak Air"); } // Berair juga positif tergantung selera
+
+            let advice = "";
+            let badgeColor = "";
+
+            if (qualityScore === 4) {
+                advice = `<span class="block text-4xl mb-2">🌟</span><span class="font-bold text-lg text-primary">SEMPURNA!</span><br>Semangka ini memenuhi semua kriteria terbaik. Segera beli sebelum diambil orang lain!`;
+                document.getElementById('score-badge').className = "inline-block px-4 py-1 rounded-full text-sm font-bold bg-green-100 text-green-700";
+                document.getElementById('score-badge').textContent = "Sangat Direkomendasikan";
+            } else if (qualityScore >= 2) {
+                advice = `<span class="block text-4xl mb-2">🙂</span><span class="font-bold text-lg text-yellow-600">CUKUP BAIK</span><br>Semangka ini memiliki kelebihan: ${positiveTraits.join(', ')}. Layak untuk dikonsumsi meski tidak sempurna.`;
+                document.getElementById('score-badge').className = "inline-block px-4 py-1 rounded-full text-sm font-bold bg-yellow-100 text-yellow-700";
+                document.getElementById('score-badge').textContent = "Boleh Dicoba";
+            } else {
+                advice = `<span class="block text-4xl mb-2">🤔</span><span class="font-bold text-lg text-red-500">KURANG IDEAL</span><br>Banyak ciri fisik yang menunjukkan kualitas rendah. Sebaiknya cari semangka lain.`;
+                document.getElementById('score-badge').className = "inline-block px-4 py-1 rounded-full text-sm font-bold bg-red-100 text-red-700";
+                document.getElementById('score-badge').textContent = "Tidak Direkomendasikan";
+            }
+            
+            return advice;
+        }
+
+        // Init
+        updateUI();
+
+    </script>
+</body>
+</html>
